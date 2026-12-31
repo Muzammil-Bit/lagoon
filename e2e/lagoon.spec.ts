@@ -481,7 +481,7 @@ test('finishes a glide when the code gets a mistake halfway', async ({ page }) =
   expect(Math.abs(broken.y - whole.y)).toBeLessThan(2)
 })
 
-const commands = (page: Page) => page.getByRole('dialog', { name: 'Search and commands' })
+const commands = (page: Page) => page.getByRole('dialog', { name: 'Commands' })
 async function command(page: Page, search: string, name: string) {
   await page.keyboard.press('ControlOrMeta+k')
   await page.keyboard.type(search)
@@ -522,7 +522,7 @@ test('finds and starts diagrams from the command bar', async ({ page }) => {
 })
 
 test('moves through the command bar with the keyboard and closes it', async ({ page }) => {
-  await page.getByRole('button', { name: 'Search and commands' }).click()
+  await page.getByRole('button', { name: 'Commands' }).click()
   const options = commands(page).getByRole('option')
   await expect(options.first()).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('ArrowDown')
@@ -626,4 +626,43 @@ test('starts in the search field when all shapes open', async ({ page }) => {
   await page.getByRole('button', { name: 'Design', exact: true }).click()
   await page.getByRole('button', { name: 'All shapes' }).click()
   await expect(field).toBeFocused()
+})
+
+test('searches the diagrams from the keyboard', async ({ page }) => {
+  await start(page, 'Sequence diagram')
+  await start(page, 'Gantt chart')
+  await expect(page.getByLabel('Diagram name')).toHaveValue('Gantt chart')
+  const field = page.getByLabel('Search diagrams', { exact: true })
+  const rows = page.locator('.row')
+  await page.keyboard.press('ControlOrMeta+/')
+  await expect(field).toBeFocused()
+  await page.keyboard.type('seq')
+  await expect(rows).toHaveCount(1)
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Diagram name')).toHaveValue('Sequence diagram')
+  await expect(rows).toHaveCount(3)
+
+  // With the sidebar closed it opens first, and nothing typed is lost.
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(page.locator('.list')).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+/')
+  await page.keyboard.type('zzz')
+  await expect(field).toHaveValue('zzz')
+  await expect(page.locator('.list')).toContainText('No diagram matches “zzz”')
+  await page.keyboard.press('Escape')
+  await expect(rows).toHaveCount(3)
+  await page.keyboard.press('Escape')
+  await expect(field).not.toBeFocused()
+
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.keyboard.press('ControlOrMeta+/')
+  await expect(commands(page)).toHaveCount(0)
+  await expect(field).toBeFocused()
+
+  // In the code it still turns a line into a comment.
+  await openCode(page)
+  await page.waitForTimeout(1000)
+  await line(page, 'actor User').click()
+  await page.keyboard.press('ControlOrMeta+/')
+  await expect(line(page, '%% actor User')).toBeVisible()
 })

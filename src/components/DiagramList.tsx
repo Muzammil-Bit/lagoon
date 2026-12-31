@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { groupOf, kindOf } from '../mermaid/templates'
 import { deleteDiagram, duplicateDiagram, openDiagram, renameDiagram, watchDiagrams, type SavedDiagram } from '../model/library'
 import { useLagoon } from '../model/store'
+import { SearchField } from './SearchField'
 import { NARROW } from './view'
 import { Icon, IconButton } from './Icon'
 import { keys } from './keys'
@@ -87,10 +88,18 @@ function Row({ diagram, current, onOpen }: { diagram: SavedDiagram; current: boo
   )
 }
 
-export function DiagramList({ leaving, motion, onNew, onSearch, onClose }: { leaving: boolean; motion: string; onNew: () => void; onSearch: () => void; onClose: () => void }) {
+export function DiagramList({ leaving, motion, onNew, onCommands, onClose }: { leaving: boolean; motion: string; onNew: () => void; onCommands: () => void; onClose: () => void }) {
   const [diagrams, setDiagrams] = useState<SavedDiagram[]>([])
+  const [search, setSearch] = useState('')
   const current = useLagoon((s) => s.id)
   useEffect(() => watchDiagrams(setDiagrams), [])
+
+  const words = search.trim().toLowerCase()
+  const found = diagrams.filter((d) => `${d.name || 'Untitled'} ${kindOf(d.doc.code)}`.toLowerCase().includes(words))
+  const open = (id: string) => {
+    void openDiagram(id)
+    if (matchMedia(NARROW).matches) onClose()
+  }
 
   return (
     <nav className={`list ${motion}`} aria-label="Diagrams" aria-hidden={leaving || undefined} inert={leaving}>
@@ -103,25 +112,40 @@ export function DiagramList({ leaving, motion, onNew, onSearch, onClose }: { lea
         <Icon name="plus" />
         New diagram
       </button>
-      <button type="button" className="search" aria-label="Search and commands" onClick={onSearch}>
-        <Icon name="search" />
-        Search and commands
-        <kbd>{keys('K')}</kbd>
-      </button>
+      <SearchField
+        label="Search diagrams"
+        hint={keys('/')}
+        value={search}
+        onChange={setSearch}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return
+          if (event.key === 'Enter' && words && found.length) {
+            open(found[0].id)
+            setSearch('')
+            event.currentTarget.blur()
+          } else if (event.key === 'Escape') {
+            if (search) setSearch('')
+            else event.currentTarget.blur()
+          } else return
+          event.preventDefault()
+        }}
+      />
       <h2>Diagrams</h2>
       <ul>
-        {diagrams.map((d) => (
+        {found.map((d) => (
           <Row
             key={d.id}
             diagram={d}
             current={d.id === current}
-            onOpen={() => {
-              void openDiagram(d.id)
-              if (matchMedia(NARROW).matches) onClose()
-            }}
+            onOpen={() => open(d.id)}
           />
         ))}
+        {words && !found.length && <li className="none">No diagram matches “{search.trim()}”.</li>}
       </ul>
+      <button type="button" className="ghost command-hint" onClick={onCommands}>
+        Commands
+        <kbd>{keys('K')}</kbd>
+      </button>
     </nav>
   )
 }

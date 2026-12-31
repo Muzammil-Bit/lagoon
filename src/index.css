@@ -342,10 +342,25 @@ kbd {
   flex: none;
   margin-top: 8px;
   padding-right: 4px;
-  font: 13px var(--small);
 }
-.list > .search:hover {
+.command-hint {
+  align-self: flex-start;
+  margin: 8px 0 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.command-hint:hover {
   color: var(--ink);
+}
+.command-hint kbd {
+  padding: 0;
+  background: none;
+}
+@media (hover: none) {
+  .search kbd,
+  .command-hint kbd {
+    display: none;
+  }
 }
 .search kbd {
   margin-left: auto;
@@ -1211,7 +1226,7 @@ kbd {
     gap: 0;
     padding: 0 8px;
   }
-  .header [aria-label='Search and commands'],
+  .header [aria-label='Commands'],
   .header .divider,
   .header .ghost span,
   .save:not(.failed) {

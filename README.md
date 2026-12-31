@@ -22,7 +22,7 @@ npm run build
 
 The diagram list is on the left, what can be added is above the canvas, and the panel on the right shows either the design of what is selected or the code. Both sides can be hidden, and Lagoon remembers that. When the design panel is not showing, a small bar over the selection does the same job. The look follows [unslop-dashboard](https://github.com/yasirnoori/unslop-dashboard), with its colours and sizes as variables at the top of `src/index.css`.
 
-Command K (Ctrl K elsewhere) opens the command bar. It finds diagrams, starts a new one of any type, adds any shape, and runs everything else the app can do, with the shortcut next to each command.
+Command / (Ctrl / elsewhere) searches the diagram list. Command K opens the command bar. It finds diagrams, starts a new one of any type, adds any shape, and runs everything else the app can do, with the shortcut next to each command.
 
 ## How it works
 

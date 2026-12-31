@@ -1,5 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Canvas } from './components/Canvas'
 import { CommandBar } from './components/CommandBar'
 import { DiagramList } from './components/DiagramList'
@@ -52,12 +53,24 @@ export function App() {
   // Heard before anything else, because it should also work while text is being typed.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isMain(event) || event.shiftKey || event.altKey) return
+      if (!isMain(event) || event.altKey) return
       const key = event.key.toLowerCase()
-      if (key !== 'k' && key !== 'b') return
+      // Some keyboards need Shift for a slash. In the code, it turns a line into a comment.
+      if (key === '/' ? (event.target as Element).closest('.cm-editor') : event.shiftKey || (key !== 'k' && key !== 'b')) return
       event.preventDefault()
       event.stopPropagation()
       if (choosing) return
+      if (key === '/') {
+        // At once, so that what is typed next already lands in the field.
+        flushSync(() => {
+          setCommanding(false)
+          setListOpen(true)
+        })
+        const search = document.querySelector<HTMLInputElement>('.list .search input')
+        search?.focus({ preventScroll: true })
+        search?.select()
+        return
+      }
       if (key === 'b') {
         if (!commanding) setListOpen(!listOpen)
         return
@@ -116,9 +129,9 @@ export function App() {
   return (
     <ReactFlowProvider>
       <div className="app">
-        {list.shown && <DiagramList leaving={list.leaving} motion={list.motion} onNew={() => setChoosing(true)} onSearch={openCommands} onClose={() => setListOpen(false)} />}
+        {list.shown && <DiagramList leaving={list.leaving} motion={list.motion} onNew={() => setChoosing(true)} onCommands={openCommands} onClose={() => setListOpen(false)} />}
         <div className="main">
-          <Header listOpen={listOpen} onOpenList={() => setListOpen(true)} onSearch={openCommands} panelOpen={panelOpen} onOpenPanel={openTab} />
+          <Header listOpen={listOpen} onOpenList={() => setListOpen(true)} onCommands={openCommands} panelOpen={panelOpen} onOpenPanel={openTab} />
           <div className="work">
             <main className="stage">
               <Toolbar codeOpen={codeOpen} onOpenCode={() => openTab('code')} />

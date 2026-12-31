@@ -11,12 +11,12 @@ const SAVE_TEXT = { saved: 'Saved', saving: 'Saving…', failed: 'Not saved' }
 interface HeaderProps {
   listOpen: boolean
   onOpenList: () => void
-  onSearch: () => void
+  onCommands: () => void
   panelOpen: boolean
   onOpenPanel: (tab: Tab) => void
 }
 
-export function Header({ listOpen, onOpenList, onSearch, panelOpen, onOpenPanel }: HeaderProps) {
+export function Header({ listOpen, onOpenList, onCommands, panelOpen, onOpenPanel }: HeaderProps) {
   const name = useLagoon((s) => s.name)
   const kind = useLagoon((s) => kindOf(s.doc.code))
   const save = useLagoon((s) => s.save)
@@ -27,7 +27,7 @@ export function Header({ listOpen, onOpenList, onSearch, panelOpen, onOpenPanel 
   return (
     <header className="header">
       {!listOpen && <IconButton icon="sidebar" label="Diagrams" hint={keys('B')} onClick={onOpenList} />}
-      {!listOpen && <IconButton icon="search" label="Search and commands" hint={keys('K')} onClick={onSearch} />}
+      {!listOpen && <IconButton icon="command" label="Commands" hint={keys('K')} onClick={onCommands} />}
       {kind !== name && (
         <span className="kind">
           {kind}

@@ -200,7 +200,7 @@ export function CommandBar(props: CommandBarProps) {
     <dialog
       ref={dialog}
       className="commands"
-      aria-label="Search and commands"
+      aria-label="Commands"
       // Not `onClose`: browsers report that late, and would close a bar that was opened again right away.
       onCancel={(event) => {
         event.preventDefault()
