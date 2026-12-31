@@ -46,7 +46,7 @@ export function SelectionBar() {
     <div
       // A new function each time, so that it also runs when the selection or the view moves.
       ref={(bar) => keepInside(bar)}
-      className={`popover selection ${above ? 'above' : ''}`}
+      className={`popover selection-bar ${above ? 'above' : ''}`}
       role="toolbar"
       aria-label="Selection"
       style={{ left: ((left + right) / 2) * zoom + x, top: above ? top - 14 : bottom + 14 }}

@@ -364,7 +364,7 @@ test('changes a shape and a line in the design panel', async ({ page }) => {
   await page.getByRole('button', { name: 'Design', exact: true }).click()
   await shape(page, 'Sign in').click()
   const panel = page.getByRole('complementary', { name: 'Design' })
-  await expect(page.locator('.selection')).toHaveCount(0)
+  await expect(page.locator('.selection-bar')).toHaveCount(0)
   await panel.getByLabel('Text', { exact: true }).last().fill('')
   await page.keyboard.type('Log in now', { delay: 30 })
   await expect(shape(page, 'Log in now')).toBeVisible()
@@ -409,7 +409,7 @@ test('works on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
   await page.reload()
   await shape(page, 'Cart opened').click()
-  const bar = (await page.locator('.selection').boundingBox())!
+  const bar = (await page.locator('.selection-bar').boundingBox())!
   expect(bar.x).toBeGreaterThanOrEqual(0)
   expect(bar.x + bar.width).toBeLessThanOrEqual(390)
   await page.getByRole('button', { name: 'Design', exact: true }).click()
@@ -722,9 +722,9 @@ test('leaves only the canvas and its controls in zen mode, and hides those too',
 
   // The diagram can still be changed.
   await shape(page, 'Sign in').click()
-  await expect(page.locator('.selection')).toBeVisible()
+  await expect(page.locator('.selection-bar')).toBeVisible()
   await page.keyboard.press('h')
-  for (const part of [controls, page.locator('.zoom'), page.locator('.selection')]) await expect(part).toHaveCount(0)
+  for (const part of [controls, page.locator('.zoom'), page.locator('.selection-bar')]) await expect(part).toHaveCount(0)
   await page.keyboard.press('Delete')
   await expect(shape(page, 'Sign in')).toHaveCount(0)
   await page.getByRole('button', { name: 'Show controls' }).click()
@@ -740,7 +740,7 @@ test('leaves only the canvas and its controls in zen mode, and hides those too',
   // Escape first lets go of what is selected.
   await shape(page, 'Sign in').click()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.selection')).toHaveCount(0)
+  await expect(page.locator('.selection-bar')).toHaveCount(0)
   await expect(header).toHaveCount(0)
   await page.keyboard.press('Escape')
   for (const part of [header, sidebar, inspector]) await expect(part).toBeVisible()
@@ -799,4 +799,24 @@ test('keeps the toolbar clear of everything else at the bottom', async ({ page }
   }
   await page.getByRole('button', { name: 'Decision' }).click()
   expect(await clear('.toolbar', '.placing-hint')).toBe(true)
+})
+
+test('holds still while Shift is held, and selects by dragging', async ({ page }) => {
+  const before = await centre(page, 'Sign in')
+  const drawn = await drawing(page).boundingBox()
+  await page.keyboard.down('Shift')
+  await expect(page.locator('.react-flow__pane.selection')).toBeVisible()
+  expect(await centre(page, 'Sign in')).toEqual(before)
+  expect(await drawing(page).boundingBox()).toEqual(drawn)
+  // Around "Sign in" and "Shipping details".
+  const box = (await shape(page, 'Sign in').boundingBox())!
+  const other = (await shape(page, 'Shipping details').boundingBox())!
+  await page.mouse.move(box.x - 12, other.y - 60)
+  await page.mouse.down()
+  await page.mouse.move(other.x + other.width + 15, box.y + box.height + 40, { steps: 8 })
+  await page.mouse.up()
+  await page.keyboard.up('Shift')
+  await expect(page.locator('.react-flow__node.selected')).toHaveCount(2)
+  expect(await centre(page, 'Sign in')).toEqual(before)
+  await expect(undo(page)).toBeDisabled()
 })
