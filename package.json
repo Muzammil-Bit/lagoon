@@ -2,6 +2,8 @@
   "name": "lagoon",
   "private": true,
   "version": "0.0.0",
+  "description": "A visual editor for Mermaid diagrams",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
