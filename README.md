@@ -13,6 +13,10 @@
   and changes to the code are drawn on the canvas.
 </p>
 
+<p align="center">
+  <a href="https://lagoon-editor.vercel.app"><strong>Open Lagoon</strong></a>
+</p>
+
 <br>
 
 <picture>
