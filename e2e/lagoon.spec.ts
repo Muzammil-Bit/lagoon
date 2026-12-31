@@ -820,3 +820,14 @@ test('holds still while Shift is held, and selects by dragging', async ({ page }
   expect(await centre(page, 'Sign in')).toEqual(before)
   await expect(undo(page)).toBeDisabled()
 })
+
+test('links to the repository from the header', async ({ page }) => {
+  await page.goto('/')
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 760 })
+    const link = page.getByRole('link', { name: 'Star Lagoon on GitHub' })
+    await expect(link).toBeInViewport({ ratio: 1 })
+    await expect(link).toHaveAttribute('href', 'https://github.com/Muzammil-Bit/lagoon')
+    await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 })
+  }
+})

@@ -456,6 +456,19 @@ kbd {
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
+.star {
+  border-radius: 6px;
+  color: var(--ink-3);
+  text-decoration: none;
+}
+.star:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
+}
+.star .icon {
+  fill: currentColor;
+  stroke: none;
+}
 .kind {
   display: flex;
   align-items: center;
