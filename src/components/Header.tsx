@@ -51,7 +51,7 @@ export function Header({ listOpen, onOpenList, onCommands, panelOpen, onOpenPane
         <>
           <span className="divider" />
           <TextButton icon="design" label="Design" onClick={() => onOpenPanel('design')} />
-          <TextButton icon="code" label="Code" hint="C" onClick={() => onOpenPanel('code')} />
+          <TextButton icon="code" label="Code" onClick={() => onOpenPanel('code')} />
         </>
       )}
       <Popup

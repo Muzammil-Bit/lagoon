@@ -9,7 +9,6 @@ import { EXPORTS, runExport } from './exports'
 import { useFit } from './fit'
 import { Icon, type IconName } from './Icon'
 import { keys } from './keys'
-import type { Tab } from './Panel'
 import { SHAPES } from './shapes'
 
 interface Command {
@@ -29,9 +28,8 @@ interface Command {
 interface CommandBarProps {
   listOpen: boolean
   onList: (open: boolean) => void
-  /** What the side panel shows, or null while it is closed. */
-  tab: Tab | null
-  onTab: (tab: Tab | null) => void
+  inspectorOpen: boolean
+  onInspector: (open: boolean) => void
   onNew: () => void
   onClose: () => void
 }
@@ -49,7 +47,7 @@ function rank({ name, group, about, words }: Command, search: string): number | 
   return own.includes(search) ? 2 : 3
 }
 
-function useCommands({ listOpen, onList, tab, onTab, onNew }: CommandBarProps): Command[] {
+function useCommands({ listOpen, onList, inspectorOpen, onInspector, onNew }: CommandBarProps): Command[] {
   const [diagrams, setDiagrams] = useState<SavedDiagram[]>([])
   useEffect(() => watchDiagrams(setDiagrams), [])
   const state = useLagoon()
@@ -141,9 +139,8 @@ function useCommands({ listOpen, onList, tab, onTab, onNew }: CommandBarProps): 
   )
   add(
     'View',
-    { name: 'Toggle code', icon: 'code', hint: 'C', words: 'show hide open close panel mermaid', run: () => onTab(tab === 'code' ? null : 'code') },
-    { name: 'Toggle design', icon: 'design', words: 'show hide open close panel properties', run: () => onTab(tab === 'design' ? null : 'design') },
-    { name: 'Toggle sidebar', icon: 'sidebar', hint: keys('B'), words: 'show hide open close diagrams list', run: () => onList(!listOpen) },
+    { name: 'Toggle inspector', icon: 'panel', hint: keys('I'), words: 'show hide open close right sidebar panel design code properties', run: () => onInspector(!inspectorOpen) },
+    { name: 'Toggle sidebar', icon: 'sidebar', hint: keys('B'), words: 'show hide open close left diagrams list', run: () => onList(!listOpen) },
     { name: 'Fit diagram', icon: 'fit', words: 'zoom center', run: () => fit(true) },
   )
   add(

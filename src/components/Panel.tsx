@@ -1,6 +1,7 @@
 import { CodePanel } from './CodePanel'
 import { DesignPanel } from './DesignPanel'
 import { IconButton, TextButton } from './Icon'
+import { keys } from './keys'
 
 export type Tab = 'design' | 'code'
 
@@ -15,8 +16,8 @@ export function Panel({ leaving, motion, tab, onTab, onClose }: { leaving: boole
     >
       <div className="panel-head">
         <TextButton icon="design" label="Design" aria-pressed={tab === 'design'} onClick={() => onTab('design')} />
-        <TextButton icon="code" label="Code" hint="C" aria-pressed={tab === 'code'} onClick={() => onTab('code')} />
-        <IconButton icon="close" label="Close panel" onClick={onClose} />
+        <TextButton icon="code" label="Code" aria-pressed={tab === 'code'} onClick={() => onTab('code')} />
+        <IconButton icon="panel" label="Hide inspector" hint={keys('I')} onClick={onClose} />
       </div>
       {tab === 'code' ? <CodePanel /> : <DesignPanel onOpenCode={() => onTab('code')} />}
     </aside>

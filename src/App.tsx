@@ -56,7 +56,7 @@ export function App() {
       if (!isMain(event) || event.altKey) return
       const key = event.key.toLowerCase()
       // Some keyboards need Shift for a slash. In the code, it turns a line into a comment.
-      if (key === '/' ? (event.target as Element).closest('.cm-editor') : event.shiftKey || (key !== 'k' && key !== 'b')) return
+      if (key === '/' ? (event.target as Element).closest('.cm-editor') : event.shiftKey || !['k', 'b', 'i'].includes(key)) return
       event.preventDefault()
       event.stopPropagation()
       if (choosing) return
@@ -69,6 +69,10 @@ export function App() {
         const search = document.querySelector<HTMLInputElement>('.list .search input')
         search?.focus({ preventScroll: true })
         search?.select()
+        return
+      }
+      if (key === 'i') {
+        if (!commanding) setPanelOpen(!panelOpen)
         return
       }
       if (key === 'b') {
@@ -116,9 +120,6 @@ export function App() {
       } else if (key === 'n' && state.selected.length === 1 && state.flow?.nodes.some((n) => n.id === state.selected[0])) {
         event.preventDefault()
         state.addNext(state.selected[0])
-      } else if (key === 'c') {
-        if (codeOpen) setPanelOpen(false)
-        else openTab('code')
       } else if (key === 'l') setListOpen(!listOpen)
       else if (key in TOOL_KEYS) state.pickTool(TOOL_KEYS[key])
     }
@@ -149,8 +150,8 @@ export function App() {
           <CommandBar
             listOpen={listOpen}
             onList={setListOpen}
-            tab={panelOpen ? tab : null}
-            onTab={(next) => (next ? openTab(next) : setPanelOpen(false))}
+            inspectorOpen={panelOpen}
+            onInspector={setPanelOpen}
             onNew={() => setChoosing(true)}
             onClose={() => setCommanding(false)}
           />

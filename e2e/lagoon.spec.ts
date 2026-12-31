@@ -400,7 +400,7 @@ test('keeps the diagram whole when a panel opens, unless the view was moved', as
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await page.waitForTimeout(400)
   const zoomed = await page.locator('.percent').textContent()
-  await page.getByRole('button', { name: 'Close panel' }).click()
+  await page.getByRole('button', { name: 'Hide inspector' }).click()
   await page.waitForTimeout(400)
   await expect(page.locator('.percent')).toHaveText(zoomed!)
 })
@@ -414,7 +414,7 @@ test('works on a phone', async ({ page }) => {
   expect(bar.x + bar.width).toBeLessThanOrEqual(390)
   await page.getByRole('button', { name: 'Design', exact: true }).click()
   await expect(shape(page, 'Cart opened')).toBeInViewport({ ratio: 0.99 })
-  await page.getByRole('button', { name: 'Close panel' }).click()
+  await page.getByRole('button', { name: 'Hide inspector' }).click()
   await page.getByRole('button', { name: 'Diagrams', exact: true }).click()
   await page.locator('.row-open').first().click()
   await expect(page.getByRole('navigation', { name: 'Diagrams' })).toHaveCount(0)
@@ -495,7 +495,8 @@ test('runs commands from the command bar', async ({ page }) => {
   await expect(page.getByLabel('Shape text')).toBeFocused()
   await page.keyboard.type('Orders')
   // Also opens while text is being typed, and keeps that text.
-  await command(page, 'show code', 'Toggle code')
+  await command(page, 'right sidebar', 'Toggle inspector')
+  await openCode(page)
   await expect(line(page, '[(Orders)]')).toBeVisible()
   await shape(page, 'Sign in').click()
   await command(page, 'green', 'Colour it green')
@@ -543,10 +544,9 @@ test('moves through the command bar with the keyboard and closes it', async ({ p
   await expect(undo(page)).toBeDisabled()
 })
 
-test('toggles the panels and the sidebar from the command bar', async ({ page }) => {
+test('toggles the inspector and the sidebar from the command bar', async ({ page }) => {
   const parts = {
-    'Toggle code': page.getByRole('complementary', { name: 'Code' }),
-    'Toggle design': page.getByRole('complementary', { name: 'Design' }),
+    'Toggle inspector': page.locator('.panel'),
     'Toggle sidebar': page.getByRole('navigation', { name: 'Diagrams' }),
   }
   for (const [name, part] of Object.entries(parts)) {
@@ -692,4 +692,18 @@ test('highlights the first shape found and picks it with Enter', async ({ page }
   await page.keyboard.press('Enter')
   await openCode(page)
   await expect(line(page, '((Orders))')).toBeVisible()
+})
+
+test('toggles the inspector with the keyboard, also while typing code', async ({ page }) => {
+  const inspector = page.locator('.panel')
+  await page.keyboard.press('ControlOrMeta+i')
+  await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible()
+  await openCode(page)
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+i')
+  await expect(inspector).toHaveCount(0)
+  // It comes back as it was left.
+  await page.keyboard.press('ControlOrMeta+i')
+  await expect(page.getByRole('complementary', { name: 'Code' })).toBeVisible()
+  await expect(undo(page)).toBeDisabled()
 })
