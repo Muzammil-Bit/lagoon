@@ -42,7 +42,8 @@ export function ShapePicker({ current, onPick }: PickerProps) {
 
   return (
     <div className="shape-picker">
-      <SearchField label="Search shapes" value={search} onChange={setSearch} />
+      {/* On a touch screen the keyboard would cover the shapes. */}
+      <SearchField label="Search shapes" autoFocus={!matchMedia('(hover: none)').matches} value={search} onChange={setSearch} />
       <div className="shape-list">
         {found.map(({ id, name }) => (
           <button key={id} type="button" aria-label={name} aria-pressed={id === current} onClick={() => onPick(id)}>
