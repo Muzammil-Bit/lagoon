@@ -220,7 +220,8 @@ kbd {
   padding: 4px 6px;
   border-radius: 4px;
   background: var(--field);
-  font: 500 11px/1 var(--small);
+  /* Inter keeps ⌘ in a large file of its own, which would arrive late. */
+  font: 500 11px/1 system-ui, sans-serif;
   text-align: center;
 }
 .popover {

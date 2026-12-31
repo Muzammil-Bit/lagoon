@@ -6,9 +6,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lagoon</title>
     <meta name="description" content="A visual editor for Mermaid diagrams." />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
+    <!-- Here and not in index.css, so that it is on screen before anything else has loaded. -->
+    <style>
+      #preloader {
+        position: fixed;
+        z-index: 100;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color-scheme: light dark;
+        background: light-dark(#fff, #161618);
+        transition: opacity 0.2s ease-out;
+      }
+      #preloader.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #preloader div {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        border-radius: 15px;
+        background: #ffc83d;
+      }
+      #preloader svg {
+        position: absolute;
+        inset: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        /* A page that loads at once never gets to show the logo, so it doesn't flash. */
+        #preloader div {
+          animation: preloader-in 0.25s 0.15s ease-out backwards;
+        }
+        #preloader svg {
+          animation: preloader-hop 1.2s 0.4s ease-in-out infinite;
+        }
+        #preloader svg:nth-child(2) {
+          animation-delay: 0.55s;
+        }
+        #preloader svg:nth-child(3) {
+          animation-delay: 0.7s;
+        }
+      }
+      @keyframes preloader-in {
+        from {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+      }
+      @keyframes preloader-hop {
+        0%,
+        50%,
+        100% {
+          transform: none;
+        }
+        25% {
+          transform: translateY(-5px);
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!-- The three blocks of the logo. Each is its own picture, so that they keep moving while the page is busy. -->
+    <div id="preloader" role="progressbar" aria-label="Loading Lagoon">
+      <div>
+        <svg viewBox="0 0 32 32"><circle cx="10.5" cy="9.3" r="4.8" fill="#e5484d" /></svg>
+        <svg viewBox="0 0 32 32"><rect x="5.7" y="16.2" width="9.6" height="10" rx="2.2" fill="#1d1b16" /></svg>
+        <svg viewBox="0 0 32 32"><path d="M19.6 16.2H27l-2.8 10h-7.4Z" fill="#1d1b16" stroke="#1d1b16" stroke-linejoin="round" opacity=".62" /></svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

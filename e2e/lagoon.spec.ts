@@ -576,7 +576,7 @@ test('is still when the page loads, and slides the sides only after that', async
   await page.addInitScript(() => {
     const seen: string[] = []
     Object.assign(window, { seen })
-    document.addEventListener('animationstart', (event) => seen.push(event.animationName), true)
+    document.addEventListener('animationstart', (event) => (event.target as Element).closest('#preloader') || seen.push(event.animationName), true)
   })
   await page.reload()
   const design = page.getByRole('complementary', { name: 'Design' })
@@ -830,4 +830,42 @@ test('links to the repository from the header', async ({ page }) => {
     await expect(link).toHaveAttribute('href', 'https://github.com/Muzammil-Bit/lagoon')
     await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 })
   }
+})
+
+test('shows a preloader until the fonts are there and the diagram is drawn', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route('**/*.woff2', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.reload({ waitUntil: 'commit' })
+  const preloader = page.getByRole('progressbar', { name: 'Loading Lagoon' })
+  await expect(preloader).toBeVisible()
+  await page.waitForTimeout(1000)
+  await expect(preloader).toBeVisible()
+  await expect(page.locator('.app')).toHaveCount(0)
+  release()
+  await expect(page.locator('#preloader')).toHaveCount(0)
+  await expect(shape(page, 'Sign in')).toBeVisible()
+  expect(await page.evaluate(() => document.fonts.check("14px 'Geist Variable'", 'a'))).toBe(true)
+})
+
+test('opens without its fonts when they cannot be loaded', async ({ page }) => {
+  await page.route('**/*.woff2', (route) => route.abort())
+  await page.reload()
+  await expect(page.locator('#preloader')).toHaveCount(0)
+  await expect(shape(page, 'Sign in')).toBeVisible()
+  // The browser reports each blocked font. Anything else is still a mistake.
+  errors = errors.filter((error) => !error.includes('ERR_FAILED'))
+})
+
+test('gets only the fonts it needs', async ({ page }) => {
+  const fonts = new Set<string>()
+  page.on('request', (request) => request.url().includes('.woff2') && fonts.add(request.url().split('/').pop()!.split('-wght')[0]))
+  await page.reload()
+  await expect(page.locator('#preloader')).toHaveCount(0)
+  await expect(page.locator('kbd').first()).toBeVisible()
+  await page.waitForTimeout(500)
+  expect([...fonts].sort()).toEqual(['gabarito-latin', 'geist-latin', 'geist-mono-latin', 'inter-latin'])
 })
