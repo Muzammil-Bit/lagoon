@@ -574,9 +574,16 @@ kbd {
   background: var(--active);
 }
 .shape-row button[aria-pressed='true'],
-.shape-list button[aria-pressed='true'] {
+.shape-list button[aria-current='true'] {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.shape-list button[aria-selected='true'] {
+  background: var(--active);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.shape-list button[aria-selected='true'] .shape-name {
+  color: var(--ink);
 }
 .shape-picture,
 .shape-picture svg {
