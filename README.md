@@ -1,6 +1,19 @@
-<h1><img src="public/favicon.svg" width="28" alt=""> Lagoon</h1>
+<p align="center">
+  <img src="public/favicon.svg" width="88" alt="">
+</p>
 
-Lagoon is a browser-based visual editor for [Mermaid](https://mermaid.js.org) diagrams. Changes made on the canvas are written to the Mermaid code, and changes to the code are drawn on the canvas.
+<h1 align="center">Lagoon</h1>
+
+<p align="center">
+  <strong>A visual editor for <a href="https://mermaid.js.org">Mermaid</a> diagrams, in your browser.</strong>
+</p>
+
+<p align="center">
+  Changes made on the canvas are written to the Mermaid code,<br>
+  and changes to the code are drawn on the canvas.
+</p>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/editor-dark.png">
