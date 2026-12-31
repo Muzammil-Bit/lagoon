@@ -52,6 +52,15 @@ describe('changing text', () => {
     const added = flow.addNode(RICH, { shape: 'cloud', text })
     expect(read(added.code).nodes.find((n) => n.id === added.id)).toMatchObject({ text, shape: 'cloud' })
   })
+  it('leaves shapes and groups blank', () => {
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'z']) {
+      const blank = flow.setNodeText(RICH, id, '')
+      expect(read(blank).nodes.find((n) => n.id === id)?.text).toBe('')
+      expect(read(flow.setNodeText(blank, id, 'Back')).nodes.find((n) => n.id === id)?.text).toBe('Back')
+      expect(read(flow.setNodeShape(blank, id, 'hex')).nodes.find((n) => n.id === id)).toMatchObject({ text: '', shape: 'hex' })
+    }
+    for (const id of ['one', 'two']) expect(read(flow.setGroupTitle(RICH, id, '')).groups.find((g) => g.id === id)?.title).toBe('')
+  })
   it('changes nothing else', () => {
     expect(flow.setNodeText(RICH, 'c', 'Fine?')).toBe(RICH.replace('{Ok?}', '{Fine?}'))
     expect(flow.setNodeText(RICH, 'd', 'Rain')).toBe(RICH.replace('"Sky, high"', '"Rain"'))

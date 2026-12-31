@@ -16,7 +16,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-/** Changes the diagram on every key. An empty field keeps the last text, because a shape needs some. */
+/** Changes the diagram on every key. */
 function TextField({ id, label, text, optional }: { id: string; label: string; text: string; optional?: boolean }) {
   const [typed, setTyped] = useState(text)
   const [seen, setSeen] = useState(text)

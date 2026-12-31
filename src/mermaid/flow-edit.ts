@@ -76,6 +76,8 @@ const PLAIN = /^[\p{L}\p{N}][\p{L}\p{N} ?!.,'-]*$/u
 const KEYWORD = /\b(end|graph|subgraph|flowchart|click|href|call|style|linkStyle|class|classDef|default|direction)\b/i
 
 export function writeText(text: string, always = false): string {
+  // Mermaid refuses empty quotes in brackets, and shows the id for them elsewhere. A space is a blank shape.
+  if (!text) return '" "'
   if (!always && PLAIN.test(text) && !KEYWORD.test(text)) return text
   const safe = text.replace(/[#&"<>`\\$]/g, (c) => `#${c.charCodeAt(0)};`).replace(/\n/g, '<br/>')
   return `"${safe}"`

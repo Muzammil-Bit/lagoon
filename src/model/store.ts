@@ -348,9 +348,9 @@ export const useLagoon = create<State>()((set, get, api) => {
       const node = parts?.nodes.find((n) => n.id === id)
       const line = parts?.lines.find((l) => l.id === id)
       const group = parts?.groups.find((g) => g.id === id)
-      if (node && clean && clean !== node.text) change(flow.setNodeText(doc.code, id, clean), {}, doc.positions, tag)
+      if (node && clean !== node.text) change(flow.setNodeText(doc.code, id, clean), {}, doc.positions, tag)
       else if (line && clean !== line.text) change(flow.setLine(doc.code, id, { text: clean }), {}, doc.positions, tag)
-      else if (group && clean && clean !== group.title) change(flow.setGroupTitle(doc.code, id, clean), {}, doc.positions, tag)
+      else if (group && clean !== group.title) change(flow.setGroupTitle(doc.code, id, clean), {}, doc.positions, tag)
     },
 
     replaceText: async (ranges, text) => {
