@@ -222,6 +222,8 @@ test('keeps a list of diagrams', async ({ page }) => {
 test('starts from a blank flowchart', async ({ page }) => {
   await start(page, 'Blank flowchart')
   await expect(page.locator('.react-flow__node')).toHaveCount(0)
+  // Drawn and in view, so that the view no longer moves by itself.
+  await expect(page.locator('.percent')).toHaveText('100%')
   await page.keyboard.press('r')
   await page.mouse.click(700, 400)
   await page.keyboard.type('First')
