@@ -14,7 +14,7 @@ import {
   type NodeProps,
   type OnConnectEnd,
 } from '@xyflow/react'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Range, Scene, SceneNode } from '../mermaid/engine'
 import { locateText, namesFor, sourceOf } from '../mermaid/text-edit'
 import { boxAt } from '../model/align'
@@ -43,14 +43,14 @@ const Hit = memo(function Hit({ data }: EdgeProps<HitEdge>) {
 const nodeTypes = { area: Area as React.ComponentType<NodeProps<AreaNode>> }
 const edgeTypes = { hit: Hit }
 
-const Drawing = memo(function Drawing({ scene, highlight }: { scene: Scene; highlight: string[] }) {
+const Drawing = memo(function Drawing({ scene, highlight, fades }: { scene: Scene; highlight: string[]; fades: boolean }) {
   const { corner, width, height, svg, type } = scene
   const lines = highlight.map((id) => `.drawing [data-id="${CSS.escape(id)}"] path{stroke:var(--accent)}`).join('')
   return (
     <>
       <style>{lines}</style>
       <div
-        className={/^(flowchart|graph)/.test(type) ? 'drawing flat' : 'drawing'}
+        className={`drawing ${/^(flowchart|graph)/.test(type) ? 'flat' : ''} ${fades ? 'fades' : ''}`}
         style={{ left: corner.x, top: corner.y, width, height }}
         // Mermaid's own output, which it has made safe.
         dangerouslySetInnerHTML={{ __html: svg }}
@@ -115,6 +115,11 @@ export function Canvas() {
   const { screenToFlowPosition } = useReactFlow()
   const fit = useFit()
   const refit = useRefit()
+  // The diagram that the page loads with is simply there. Others fade in.
+  const id = useLagoon((s) => s.id)
+  const [loaded] = useState(id)
+  const [switched, setSwitched] = useState(false)
+  if (id !== loaded && !switched) setSwitched(true)
   const root = useRef<HTMLDivElement>(null)
   const ready = useLagoon((s) => s.scene !== null && s.scene.code === s.doc.code)
 
@@ -280,7 +285,7 @@ export function Canvas() {
       >
         <Background gap={20} size={1.5} color="var(--dots)" />
         <ViewportPortal>
-          {scene && <Drawing scene={scene} highlight={highlight} />}
+          {scene && <Drawing scene={scene} highlight={highlight} fades={switched} />}
           {guides.map((g) => (
             <div
               key={g.axis}

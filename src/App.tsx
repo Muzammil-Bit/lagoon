@@ -116,7 +116,7 @@ export function App() {
   return (
     <ReactFlowProvider>
       <div className="app">
-        {list.shown && <DiagramList leaving={list.leaving} onNew={() => setChoosing(true)} onSearch={openCommands} onClose={() => setListOpen(false)} />}
+        {list.shown && <DiagramList leaving={list.leaving} motion={list.motion} onNew={() => setChoosing(true)} onSearch={openCommands} onClose={() => setListOpen(false)} />}
         <div className="main">
           <Header listOpen={listOpen} onOpenList={() => setListOpen(true)} onSearch={openCommands} panelOpen={panelOpen} onOpenPanel={openTab} />
           <div className="work">
@@ -129,7 +129,7 @@ export function App() {
                 <Messages />
               </div>
             </main>
-            {panel.shown && <Panel leaving={panel.leaving} tab={tab} onTab={openTab} onClose={() => setPanelOpen(false)} />}
+            {panel.shown && <Panel leaving={panel.leaving} motion={`${panel.motion} ${picked || panel.motion ? 'fades' : ''}`} tab={tab} onTab={openTab} onClose={() => setPanelOpen(false)} />}
           </div>
         </div>
         {commanding && (

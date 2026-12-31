@@ -87,13 +87,13 @@ function Row({ diagram, current, onOpen }: { diagram: SavedDiagram; current: boo
   )
 }
 
-export function DiagramList({ leaving, onNew, onSearch, onClose }: { leaving: boolean; onNew: () => void; onSearch: () => void; onClose: () => void }) {
+export function DiagramList({ leaving, motion, onNew, onSearch, onClose }: { leaving: boolean; motion: string; onNew: () => void; onSearch: () => void; onClose: () => void }) {
   const [diagrams, setDiagrams] = useState<SavedDiagram[]>([])
   const current = useLagoon((s) => s.id)
   useEffect(() => watchDiagrams(setDiagrams), [])
 
   return (
-    <nav className={leaving ? 'list leaving' : 'list'} aria-label="Diagrams" aria-hidden={leaving || undefined} inert={leaving}>
+    <nav className={`list ${motion}`} aria-label="Diagrams" aria-hidden={leaving || undefined} inert={leaving}>
       <div className="list-head">
         <img src="/favicon.svg" alt="" width="24" height="24" />
         <span className="brand">Lagoon</span>

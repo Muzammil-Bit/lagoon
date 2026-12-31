@@ -567,3 +567,24 @@ test('toggles the sidebar with the keyboard, also while typing', async ({ page }
   await expect(page.locator('.cm-content')).toBeFocused()
   await expect(undo(page)).toBeDisabled()
 })
+
+test('is still when the page loads, and slides the sides only after that', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await page.evaluate(() => localStorage.clear())
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    Object.assign(window, { seen })
+    document.addEventListener('animationstart', (event) => seen.push(event.animationName), true)
+  })
+  await page.reload()
+  const design = page.getByRole('complementary', { name: 'Design' })
+  await expect(design).toBeVisible()
+  await expect(shape(page, 'Sign in')).toBeVisible()
+  await page.waitForTimeout(500)
+  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(await seen()).toEqual([])
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(page.locator('.list')).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect.poll(seen).toEqual(['slide-out', 'slide-in'])
+})

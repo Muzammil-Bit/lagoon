@@ -1296,12 +1296,12 @@ kbd {
     animation: rise 0.18s var(--out);
   }
   .placing-hint,
-  .drawing,
+  .drawing.fades,
   .empty,
   .picture svg,
   .shape-picture svg,
-  .design,
-  .editor {
+  .fades .design,
+  .fades .editor {
     animation: appear 0.18s ease-out;
   }
   .selection {
@@ -1317,10 +1317,12 @@ kbd {
   }
   .list {
     --away: 0 0 0 -256px;
-    animation: slide-in 0.2s var(--out);
   }
   .panel {
     --away: 0 -320px 0 0;
+  }
+  .list.entering,
+  .panel.entering {
     animation: slide-in 0.2s var(--out);
   }
   .list.leaving,
