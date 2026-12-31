@@ -21,7 +21,7 @@ const extensions = [
   language.of([]),
   syntaxHighlighting(
     HighlightStyle.define([
-      { tag: tags.keyword, color: 'var(--blue)' },
+      { tag: tags.keyword, color: 'var(--keyword)' },
       { tag: [tags.operator, tags.comment, tags.punctuation], color: 'var(--ink-3)' },
       { tag: tags.string, color: 'var(--ok-ink)' },
     ]),

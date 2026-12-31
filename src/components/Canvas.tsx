@@ -45,7 +45,7 @@ const edgeTypes = { hit: Hit }
 
 const Drawing = memo(function Drawing({ scene, highlight }: { scene: Scene; highlight: string[] }) {
   const { corner, width, height, svg, type } = scene
-  const lines = highlight.map((id) => `.drawing [data-id="${CSS.escape(id)}"] path{stroke:var(--blue)}`).join('')
+  const lines = highlight.map((id) => `.drawing [data-id="${CSS.escape(id)}"] path{stroke:var(--accent)}`).join('')
   return (
     <>
       <style>{lines}</style>
