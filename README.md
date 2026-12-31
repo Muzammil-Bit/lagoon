@@ -16,6 +16,24 @@ Lagoon is a browser-based visual editor for [Mermaid](https://mermaid.js.org) di
 
 Diagrams are stored locally in the browser and are not sent to a server.
 
+## Screenshots
+
+### Diagram types
+
+![The gallery of diagram types, each with a small preview](docs/gallery.png)
+
+### Canvas and code
+
+![A sequence diagram next to its Mermaid code](docs/code.png)
+
+### Command bar
+
+![The command bar, with matching commands listed](docs/commands.png)
+
+### Zen mode
+
+![A flowchart on the canvas, with only the toolbar and zoom buttons showing](docs/zen.png)
+
 ## Getting started
 
 Lagoon requires [Node.js](https://nodejs.org) 22.12 or later.
