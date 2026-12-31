@@ -14,8 +14,10 @@ function keepWhole(panel: HTMLElement | null) {
   const area = (panel.closest('.stage') ?? document.documentElement).getBoundingClientRect()
   const flip = !button.classList.contains('up') && panel.getBoundingClientRect().bottom > area.bottom - 8
   if (flip) button.classList.add('up')
-  const box = panel.getBoundingClientRect()
-  panel.style.translate = `${Math.max(area.left + 8 - box.left, 0) || Math.min(area.right - 8 - box.right, 0)}px`
+  // From where it is by itself, because React can run this more than once.
+  panel.style.translate = ''
+  const { left, width } = panel.getBoundingClientRect()
+  panel.style.translate = `${Math.max(area.left + 8, Math.min(left, area.right - 8 - width)) - left}px`
   return () => {
     if (flip) button.classList.remove('up')
   }

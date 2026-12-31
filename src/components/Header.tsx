@@ -9,6 +9,8 @@ import { Popup } from './Popup'
 const SAVE_TEXT = { saved: 'Saved', saving: 'Saving…', failed: 'Not saved' }
 
 interface HeaderProps {
+  leaving: boolean
+  motion: string
   listOpen: boolean
   onOpenList: () => void
   onCommands: () => void
@@ -16,16 +18,14 @@ interface HeaderProps {
   onOpenPanel: (tab: Tab) => void
 }
 
-export function Header({ listOpen, onOpenList, onCommands, panelOpen, onOpenPanel }: HeaderProps) {
+export function Header({ leaving, motion, listOpen, onOpenList, onCommands, panelOpen, onOpenPanel }: HeaderProps) {
   const name = useLagoon((s) => s.name)
   const kind = useLagoon((s) => kindOf(s.doc.code))
   const save = useLagoon((s) => s.save)
-  const canUndo = useLagoon((s) => s.past.length > 0)
-  const canRedo = useLagoon((s) => s.future.length > 0)
   const broken = useLagoon((s) => s.error !== null)
 
   return (
-    <header className="header">
+    <header className={`header ${motion}`} aria-hidden={leaving || undefined} inert={leaving}>
       {!listOpen && <IconButton icon="sidebar" label="Diagrams" hint={keys('B')} onClick={onOpenList} />}
       {!listOpen && <IconButton icon="command" label="Commands" hint={keys('K')} onClick={onCommands} />}
       {kind !== name && (
@@ -45,11 +45,8 @@ export function Header({ listOpen, onOpenList, onCommands, panelOpen, onOpenPane
       <span className={`save ${save}`} role="status">
         {SAVE_TEXT[save]}
       </span>
-      <IconButton icon="undo" label="Undo" disabled={!canUndo} onClick={() => useLagoon.getState().undo()} />
-      <IconButton icon="redo" label="Redo" disabled={!canRedo} onClick={() => useLagoon.getState().redo()} />
       {!panelOpen && (
         <>
-          <span className="divider" />
           <TextButton icon="design" label="Design" onClick={() => onOpenPanel('design')} />
           <TextButton icon="code" label="Code" onClick={() => onOpenPanel('code')} />
         </>

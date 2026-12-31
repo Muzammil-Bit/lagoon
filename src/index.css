@@ -210,9 +210,6 @@ h3 {
   margin: 0 6px;
   background: var(--line);
 }
-.push {
-  margin-left: auto;
-}
 .none {
   padding: 8px;
   color: var(--ink-3);
@@ -291,6 +288,7 @@ kbd {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  position: relative;
   min-height: 0;
   container-type: inline-size;
 }
@@ -456,6 +454,7 @@ kbd {
   height: 56px;
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 .kind {
   display: flex;
@@ -502,18 +501,18 @@ kbd {
   margin-left: 8px;
 }
 
-/* Tools above the canvas */
+/* Tools, floating over the bottom of the canvas */
 .toolbar {
-  position: relative;
+  position: absolute;
   z-index: 7;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  height: 48px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  transform: translateX(-50%);
+}
+.toolbar .ghost:not(.named) > span {
+  display: none;
 }
 .hint {
   padding-left: 4px;
@@ -531,7 +530,7 @@ kbd {
 }
 .shape-picker {
   width: 344px;
-  max-width: calc(100vw - 32px);
+  max-width: min(100vw - 32px, 100cqw - 26px);
   padding: 4px;
 }
 .shape-list {
@@ -603,6 +602,32 @@ kbd {
   stroke-width: 1.4px;
 }
 
+/* Zen mode */
+.zen-show {
+  position: absolute;
+  z-index: 7;
+  right: 16px;
+  bottom: 16px;
+  opacity: 0;
+}
+.zen-show:hover,
+.zen-show:focus-visible {
+  opacity: 1;
+}
+/* Without a pointer to find it with, it stays faintly visible. */
+@media (hover: none) {
+  .zen-show {
+    opacity: 0.4;
+  }
+}
+.zen-save {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+}
+
 /* Floating over the canvas */
 .selection {
   position: absolute;
@@ -639,6 +664,10 @@ kbd {
   width: max-content;
   max-width: calc(100% - 32px);
   transform: translateX(-50%);
+}
+.with-toolbar .placing-hint,
+.with-toolbar .toast-area {
+  bottom: 70px;
 }
 .placing-hint {
   z-index: 5;
@@ -1192,12 +1221,39 @@ kbd {
 }
 
 
-@container (max-width: 640px) {
-  .toolbar .ghost span {
+/* No room for the zoom buttons beside the toolbar, so they go above it. */
+@container (max-width: 700px) {
+  .with-toolbar .zoom {
+    bottom: 70px;
+  }
+}
+@container (max-width: 840px) {
+  .with-toolbar:has(.notice) .zoom {
+    bottom: 90px;
+  }
+}
+/* All of the toolbar has to fit, because the way out of zen mode is at the end. */
+@container (max-width: 440px) {
+  .toolbar {
+    gap: 0;
+  }
+  .toolbar > .divider {
     display: none;
   }
-  .toolbar .divider {
-    margin: 0 2px;
+  .toolbar > .ghost:not(.named),
+  .toolbar > .icon-button,
+  .toolbar > .popup > button {
+    width: 36px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    justify-content: center;
+  }
+  .toolbar > .ghost:not(.named),
+  .toolbar > .icon-button,
+  .toolbar > .popup {
+    flex: 0 1 36px;
+    min-width: 0;
   }
 }
 
@@ -1343,12 +1399,23 @@ kbd {
   .panel {
     --away: 0 -320px 0 0;
   }
+  .header {
+    --away: -56px 0 0;
+  }
+  .toolbar.entering {
+    animation: bar-in 0.2s var(--out);
+  }
+  .toolbar.leaving {
+    animation: bar-out 0.2s var(--out) forwards;
+  }
   .list.entering,
-  .panel.entering {
+  .panel.entering,
+  .header.entering {
     animation: slide-in 0.2s var(--out);
   }
   .list.leaving,
-  .panel.leaving {
+  .panel.leaving,
+  .header.leaving {
     animation: slide-out 0.2s var(--out) forwards;
   }
 
@@ -1397,6 +1464,18 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.985);
+  }
+}
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    translate: 0 58px;
+  }
+}
+@keyframes bar-out {
+  to {
+    opacity: 0;
+    translate: 0 58px;
   }
 }
 @keyframes slide-in {

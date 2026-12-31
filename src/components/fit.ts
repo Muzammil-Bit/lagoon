@@ -3,10 +3,10 @@ import { useCallback } from 'react'
 import { canAnimate, GLIDE_MS } from '../model/motion'
 import { useLagoon } from '../model/store'
 
-/** Room left around a fitted diagram, with more below for the zoom buttons. */
+/** Room left around a fitted diagram, with more below for the toolbar. */
 const SIDE = 40
 const TOP = 40
-const BOTTOM = 72
+const BOTTOM = 80
 export const MIN_ZOOM = 0.05
 export const MAX_ZOOM = 3
 

@@ -707,3 +707,96 @@ test('toggles the inspector with the keyboard, also while typing code', async ({
   await expect(page.getByRole('complementary', { name: 'Code' })).toBeVisible()
   await expect(undo(page)).toBeDisabled()
 })
+
+test('leaves only the canvas and its controls in zen mode, and hides those too', async ({ page }) => {
+  const header = page.locator('.header')
+  const sidebar = page.locator('.list')
+  const inspector = page.locator('.panel')
+  const controls = page.locator('.toolbar')
+  await page.keyboard.press('ControlOrMeta+i')
+  await expect(inspector).toBeVisible()
+  await command(page, 'zen', 'Zen mode')
+  for (const part of [header, sidebar, inspector]) await expect(part).toHaveCount(0)
+  await expect(page.getByRole('toolbar', { name: 'Tools' })).toHaveCount(1)
+  await expect(page.locator('.zoom')).toBeVisible()
+
+  // The diagram can still be changed.
+  await shape(page, 'Sign in').click()
+  await expect(page.locator('.selection')).toBeVisible()
+  await page.keyboard.press('h')
+  for (const part of [controls, page.locator('.zoom'), page.locator('.selection')]) await expect(part).toHaveCount(0)
+  await page.keyboard.press('Delete')
+  await expect(shape(page, 'Sign in')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show controls' }).click()
+  await controls.getByRole('button', { name: 'Undo' }).click()
+  await expect(shape(page, 'Sign in')).toBeVisible()
+
+  // The sides open when asked for, without being remembered for later.
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(sidebar).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(sidebar).toHaveCount(0)
+
+  // Escape first lets go of what is selected.
+  await shape(page, 'Sign in').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.selection')).toHaveCount(0)
+  await expect(header).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  for (const part of [header, sidebar, inspector]) await expect(part).toBeVisible()
+  await expect(controls.getByRole('button', { name: 'Leave zen mode' })).toHaveCount(0)
+
+  await page.keyboard.press('z')
+  await expect(header).toHaveCount(0)
+  await command(page, 'rename', 'Rename diagram')
+  await expect(page.getByLabel('Diagram name')).toBeFocused()
+  await page.keyboard.type('zh')
+  await expect(page.getByLabel('Diagram name')).toHaveValue('zh')
+})
+
+test('fits the zen mode controls on a small phone', async ({ page }) => {
+  await page.keyboard.press('z')
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 })
+    const boxes = await page.locator('.toolbar button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect))
+    expect(boxes).toHaveLength(10)
+    boxes.forEach((box, i) => {
+      expect(box.left).toBeGreaterThanOrEqual(i ? boxes[i - 1].right - 0.5 : 8)
+      expect(box.right).toBeLessThanOrEqual(width - 8)
+      expect(box.width).toBeGreaterThan(26)
+    })
+  }
+  await page.getByRole('button', { name: 'Leave zen mode' }).click()
+  await expect(page.locator('.header')).toBeVisible()
+})
+
+test('keeps the toolbar clear of everything else at the bottom', async ({ page }) => {
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+  const clear = async (one: string, other: string) => {
+    const [a, b] = [await box(one), await box(other)]
+    return a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+  }
+  await openCode(page)
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('a --> [')
+  await expect(page.locator('.notice')).toBeVisible()
+  for (const width of [920, 1100, 1300, 1500]) {
+    await page.setViewportSize({ width, height: 640 })
+    expect(await clear('.toolbar', '.zoom'), `with a mistake, ${width} wide`).toBe(true)
+  }
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(page.locator('.notice')).toHaveCount(0)
+  for (const width of [920, 1100, 1300, 1500]) {
+    await page.setViewportSize({ width, height: 640 })
+    expect(await clear('.toolbar', '.zoom'), `${width} wide`).toBe(true)
+    await page.getByRole('button', { name: 'More shapes' }).click()
+    const [menu, stage] = [await box('.panel-popup'), await box('.stage')]
+    expect(menu.x).toBeGreaterThanOrEqual(stage.x)
+    expect(menu.x + menu.width).toBeLessThanOrEqual(stage.x + stage.width)
+    expect(menu.y).toBeGreaterThanOrEqual(stage.y)
+    await page.keyboard.press('Escape')
+  }
+  await page.getByRole('button', { name: 'Decision' }).click()
+  expect(await clear('.toolbar', '.placing-hint')).toBe(true)
+})

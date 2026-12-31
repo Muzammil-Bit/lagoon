@@ -1,10 +1,12 @@
 import { useReactFlow, useViewport } from '@xyflow/react'
+import type { ReactNode } from 'react'
 import { canAnimate } from '../model/motion'
 import { canEdit, canMove, useLagoon } from '../model/store'
 import { useAddInView } from './add'
 import { SHAPE_DRAG } from './drag'
 import { useFit } from './fit'
 import { Icon, IconButton, TextButton, type IconName } from './Icon'
+import { keys } from './keys'
 import { Popup } from './Popup'
 import { ShapePicker } from './ShapePicker'
 import { shapeName } from './shapes'
@@ -58,28 +60,37 @@ function FlowTools() {
   )
 }
 
-/** What can be added, always in the same place above the canvas. */
-export function Toolbar({ codeOpen, onOpenCode }: { codeOpen: boolean; onOpenCode: () => void }) {
+interface ToolbarProps {
+  leaving: boolean
+  motion: string
+  codeOpen: boolean
+  onOpenCode: () => void
+  children?: ReactNode
+}
+
+/** What can be added, and undo, in a small bar that floats over the bottom of the canvas. */
+export function Toolbar({ leaving, motion, codeOpen, onOpenCode, children }: ToolbarProps) {
   const editable = useLagoon(canEdit)
   const movable = useLagoon(canMove)
   const moved = useLagoon((s) => s.doc.positions !== null)
   const broken = useLagoon((s) => s.error !== null)
   const drawn = useLagoon((s) => s.scene !== null)
+  const canUndo = useLagoon((s) => s.past.length > 0)
+  const canRedo = useLagoon((s) => s.future.length > 0)
 
   return (
-    <div className="toolbar" role="toolbar" aria-label="Tools">
+    <div className={`toolbar popover ${motion}`} role="toolbar" aria-label="Tools" aria-hidden={leaving || undefined} inert={leaving}>
       {broken ? (
         <p className="notice" role="status">
           <Icon name="warning" />
-          {drawn ? 'The code has a mistake, so the canvas shows the last version that worked.' : 'The code has a mistake, so there is nothing to show yet.'}
+          {drawn ? 'The code has a mistake. This is the last version that worked.' : 'The code has a mistake. There is nothing to show yet.'}
         </p>
       ) : editable ? (
         <FlowTools />
       ) : (
         drawn && <p className="hint">{movable ? 'Drag shapes to move them. Double-click text to change it.' : 'Double-click text to change it.'}</p>
       )}
-      <span className="push" />
-      {!codeOpen && !editable && <TextButton icon="code" label={broken ? 'Fix in code' : 'Edit code'} onClick={onOpenCode} />}
+      {!codeOpen && !editable && <TextButton className="named" icon="code" label={broken ? 'Fix in code' : 'Edit code'} onClick={onOpenCode} />}
       {!broken && (editable || movable) && (
         <TextButton
           icon="tidy"
@@ -89,12 +100,42 @@ export function Toolbar({ codeOpen, onOpenCode }: { codeOpen: boolean; onOpenCod
           onClick={() => useLagoon.getState().tidy()}
         />
       )}
+      <span className="divider" />
+      <IconButton icon="undo" label="Undo" hint={keys('Z')} disabled={!canUndo} onClick={() => useLagoon.getState().undo()} />
+      <IconButton icon="redo" label="Redo" hint={keys('Shift Z')} disabled={!canRedo} onClick={() => useLagoon.getState().redo()} />
+      {children}
     </div>
   )
 }
 
+/** At the end of the toolbar in zen mode, where the tools can be hidden too. */
+export function ZenButtons({ onHide, onLeave }: { onHide: () => void; onLeave: () => void }) {
+  return (
+    <>
+      <span className="divider" />
+      <IconButton icon="hide" label="Hide controls" hint="H" onClick={onHide} />
+      <IconButton icon="close" label="Leave zen mode" hint="Z" onClick={onLeave} />
+    </>
+  )
+}
+
+/** What zen mode keeps in the corners: the way back to hidden controls, and a warning when work could be lost. */
+export function ZenCorners({ controls, onShow }: { controls: boolean; onShow: () => void }) {
+  const failed = useLagoon((s) => s.save === 'failed')
+  return (
+    <>
+      {failed && (
+        <span className="save failed zen-save" role="status">
+          Not saved
+        </span>
+      )}
+      {!controls && <IconButton className="icon-button zen-show" icon="eye" label="Show controls" hint="H" onClick={onShow} />}
+    </>
+  )
+}
+
 /** Controls that float over the canvas: zoom, and what to do next while adding or starting out. */
-export function CanvasControls() {
+export function CanvasControls({ zoomShown }: { zoomShown: boolean }) {
   const { zoomIn, zoomOut } = useReactFlow()
   const { zoom } = useViewport()
   const fit = useFit()
@@ -122,13 +163,15 @@ export function CanvasControls() {
           </div>
         )
       )}
-      <div className="zoom popover">
-        <IconButton icon="minus" label="Zoom out" onClick={() => zoomOut({ duration: canAnimate() ? 160 : 0 })} />
-        <button type="button" className="percent" aria-label="Fit diagram" title="Fit diagram" onClick={() => fit(true)}>
-          {Math.round(zoom * 100)}%
-        </button>
-        <IconButton icon="plus" label="Zoom in" onClick={() => zoomIn({ duration: canAnimate() ? 160 : 0 })} />
-      </div>
+      {zoomShown && (
+        <div className="zoom popover">
+          <IconButton icon="minus" label="Zoom out" onClick={() => zoomOut({ duration: canAnimate() ? 160 : 0 })} />
+          <button type="button" className="percent" aria-label="Fit diagram" title="Fit diagram" onClick={() => fit(true)}>
+            {Math.round(zoom * 100)}%
+          </button>
+          <IconButton icon="plus" label="Zoom in" onClick={() => zoomIn({ duration: canAnimate() ? 160 : 0 })} />
+        </div>
+      )}
     </>
   )
 }

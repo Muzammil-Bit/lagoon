@@ -10,7 +10,7 @@ import { isMain } from './components/keys'
 import { Messages } from './components/Messages'
 import { Panel, type Tab } from './components/Panel'
 import { SelectionBar } from './components/SelectionBar'
-import { CanvasControls, Toolbar } from './components/Tools'
+import { CanvasControls, Toolbar, ZenButtons, ZenCorners } from './components/Tools'
 import { NARROW, useLinger, useOpen } from './components/view'
 import { kindOf } from './mermaid/templates'
 import { paperFor } from './mermaid/theme'
@@ -25,8 +25,24 @@ const ARROWS: Record<string, [number, number]> = {
 }
 
 export function App() {
-  const [listOpen, setListOpen] = useOpen('list', '(min-width: 901px)')
-  const [panelOpen, setPanelOpen] = useOpen('panel', '(min-width: 1360px)')
+  const [usualList, setUsualList] = useOpen('list', '(min-width: 901px)')
+  const [usualPanel, setUsualPanel] = useOpen('panel', '(min-width: 1360px)')
+  /** Zen mode, with what is open in it. It has its own, so that leaving it brings everything back as it was. */
+  const [zen, setZen] = useState<{ list: boolean; panel: boolean; controls: boolean } | null>(null)
+  const listOpen = zen ? zen.list : usualList
+  const panelOpen = zen ? zen.panel : usualPanel
+  const setListOpen = (list: boolean) => (zen ? setZen({ ...zen, list }) : setUsualList(list))
+  const setPanelOpen = (panel: boolean) => (zen ? setZen({ ...zen, panel }) : setUsualPanel(panel))
+  const toggleZen = () => {
+    setZen(zen ? null : { list: false, panel: false, controls: true })
+    useLagoon.getState().say(null)
+  }
+  const toggleControls = () => {
+    if (!zen) return
+    const controls = !zen.controls
+    setZen({ ...zen, controls })
+    useLagoon.getState().say(controls ? null : { text: 'Controls hidden. Press H to show them again.' })
+  }
   const [picked, setPicked] = useState<{ id: string; tab: Tab } | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [commanding, setCommanding] = useState(false)
@@ -43,6 +59,9 @@ export function App() {
   }
   const list = useLinger(listOpen)
   const panel = useLinger(panelOpen)
+  const header = useLinger(!zen)
+  const controls = !zen || zen.controls
+  const bar = useLinger(controls)
   const codeOpen = panelOpen && tab === 'code'
 
   const openCommands = () => {
@@ -106,6 +125,7 @@ export function App() {
 
       const onButton = target.closest('button') !== null
       if (key === 'escape') {
+        if (zen && !state.tool && !state.selected.length) toggleZen()
         state.pickTool(null)
         state.select([])
       } else if (key === 'delete' || key === 'backspace') {
@@ -121,6 +141,8 @@ export function App() {
         event.preventDefault()
         state.addNext(state.selected[0])
       } else if (key === 'l') setListOpen(!listOpen)
+      else if (key === 'z' && !event.repeat) toggleZen()
+      else if (key === 'h' && !event.repeat) toggleControls()
       else if (key in TOOL_KEYS) state.pickTool(TOOL_KEYS[key])
     }
     window.addEventListener('keydown', onKeyDown)
@@ -132,14 +154,19 @@ export function App() {
       <div className="app">
         {list.shown && <DiagramList leaving={list.leaving} motion={list.motion} onNew={() => setChoosing(true)} onCommands={openCommands} onClose={() => setListOpen(false)} />}
         <div className="main">
-          <Header listOpen={listOpen} onOpenList={() => setListOpen(true)} onCommands={openCommands} panelOpen={panelOpen} onOpenPanel={openTab} />
+          {header.shown && <Header leaving={header.leaving} motion={header.motion} listOpen={listOpen} onOpenList={() => setListOpen(true)} onCommands={openCommands} panelOpen={panelOpen} onOpenPanel={openTab} />}
           <div className="work">
             <main className="stage">
-              <Toolbar codeOpen={codeOpen} onOpenCode={() => openTab('code')} />
-              <div className={paper ? `area paper-${paper}` : 'area'}>
+              <div className={`area ${paper ? `paper-${paper}` : ''} ${controls ? 'with-toolbar' : ''}`}>
+                {bar.shown && (
+                  <Toolbar leaving={bar.leaving} motion={bar.motion} codeOpen={codeOpen} onOpenCode={() => openTab('code')}>
+                    {zen && <ZenButtons onHide={toggleControls} onLeave={toggleZen} />}
+                  </Toolbar>
+                )}
+                {zen && <ZenCorners controls={controls} onShow={toggleControls} />}
                 <Canvas />
-                {(!panelOpen || codeOpen) && <SelectionBar />}
-                <CanvasControls />
+                {controls && (!panelOpen || codeOpen) && <SelectionBar />}
+                <CanvasControls zoomShown={controls} />
                 <Messages />
               </div>
             </main>
@@ -152,6 +179,9 @@ export function App() {
             onList={setListOpen}
             inspectorOpen={panelOpen}
             onInspector={setPanelOpen}
+            zen={zen !== null}
+            onZen={toggleZen}
+            onControls={toggleControls}
             onNew={() => setChoosing(true)}
             onClose={() => setCommanding(false)}
           />

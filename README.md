@@ -20,9 +20,9 @@ npm run build
 
 ## Layout
 
-The diagram list is on the left, what can be added is above the canvas, and the inspector on the right shows either the design of what is selected or the code. Both sides can be hidden, and Lagoon remembers that. When the design is not showing, a small bar over the selection does the same job. The look follows [unslop-dashboard](https://github.com/yasirnoori/unslop-dashboard), with its colours and sizes as variables at the top of `src/index.css`.
+The diagram list is on the left, what can be added is in a small bar over the bottom of the canvas, and the inspector on the right shows either the design of what is selected or the code. Both sides can be hidden, and Lagoon remembers that. When the design is not showing, a small bar over the selection does the same job. The look follows [unslop-dashboard](https://github.com/yasirnoori/unslop-dashboard), with its colours and sizes as variables at the top of `src/index.css`.
 
-Command / (Ctrl / elsewhere) searches the diagram list. Command B hides and shows the list, and Command I the inspector. Command K opens the command bar. It finds diagrams, starts a new one of any type, adds any shape, and runs everything else the app can do, with the shortcut next to each command.
+Command / (Ctrl / elsewhere) searches the diagram list. Command B hides and shows the list, and Command I the inspector. Z turns on zen mode, which leaves only the canvas and a small bar of tools, and H hides that bar too. Command K opens the command bar. It finds diagrams, starts a new one of any type, adds any shape, and runs everything else the app can do, with the shortcut next to each command.
 
 ## How it works
 

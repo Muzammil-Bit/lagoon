@@ -1,6 +1,6 @@
 import {
   AlignHorizontalDistributeCenter, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Boxes, CalendarDays, ChartPie, ChevronRight, CirclePlus,
-  CodeXml, Command, Copy, Download, Ellipsis, Group, Lightbulb, Maximize, Minus, MousePointer2, Palette, PanelLeft, PanelRight, Pencil, Plus, Redo2, Search, Shapes,
+  CodeXml, Command, Copy, Download, Ellipsis, Eye, EyeOff, Focus, Group, Lightbulb, Maximize, Minus, MousePointer2, Palette, PanelLeft, PanelRight, Pencil, Plus, Redo2, Search, Shapes,
   SlidersHorizontal, Spline, Trash2, TriangleAlert, Undo2, Ungroup, Workflow, X, type LucideIcon,
 } from 'lucide-react'
 
@@ -8,7 +8,7 @@ const ICONS = {
   sidebar: PanelLeft, panel: PanelRight, undo: Undo2, redo: Redo2, code: CodeXml, design: SlidersHorizontal, select: MousePointer2, shapes: Shapes,
   tidy: AlignHorizontalDistributeCenter, LR: ArrowRight, RL: ArrowLeft, TB: ArrowDown, BT: ArrowUp, colour: Palette, line: Spline, group: Group,
   ungroup: Ungroup, edit: Pencil, remove: Trash2, more: Ellipsis, plus: Plus, minus: Minus, close: X, search: Search, copy: Copy, command: Command, download: Download, fit: Maximize,
-  next: CirclePlus, right: ChevronRight, warning: TriangleAlert,
+  zen: Focus, eye: Eye, hide: EyeOff, next: CirclePlus, right: ChevronRight, warning: TriangleAlert,
   Flows: Workflow, Software: Boxes, Planning: CalendarDays, Charts: ChartPie, Ideas: Lightbulb,
 } satisfies Record<string, LucideIcon>
 

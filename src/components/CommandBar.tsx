@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { groupOf, kindOf, TEMPLATES } from '../mermaid/templates'
 import { BLANK, createDiagram, deleteDiagram, duplicateDiagram, openDiagram, watchDiagrams, type SavedDiagram } from '../model/library'
 import { canEdit, TEXTLESS, useLagoon } from '../model/store'
@@ -30,6 +31,9 @@ interface CommandBarProps {
   onList: (open: boolean) => void
   inspectorOpen: boolean
   onInspector: (open: boolean) => void
+  zen: boolean
+  onZen: () => void
+  onControls: () => void
   onNew: () => void
   onClose: () => void
 }
@@ -47,7 +51,7 @@ function rank({ name, group, about, words }: Command, search: string): number | 
   return own.includes(search) ? 2 : 3
 }
 
-function useCommands({ listOpen, onList, inspectorOpen, onInspector, onNew }: CommandBarProps): Command[] {
+function useCommands({ listOpen, onList, inspectorOpen, onInspector, zen, onZen, onControls, onNew }: CommandBarProps): Command[] {
   const [diagrams, setDiagrams] = useState<SavedDiagram[]>([])
   useEffect(() => watchDiagrams(setDiagrams), [])
   const state = useLagoon()
@@ -120,6 +124,8 @@ function useCommands({ listOpen, onList, inspectorOpen, onInspector, onNew }: Co
       icon: 'edit',
       words: 'name title',
       run: () => {
+        // The name is in the top bar, which zen mode hides.
+        if (zen) flushSync(onZen)
         const field = document.querySelector<HTMLInputElement>('.name')
         field?.focus()
         field?.select()
@@ -139,6 +145,8 @@ function useCommands({ listOpen, onList, inspectorOpen, onInspector, onNew }: Co
   )
   add(
     'View',
+    { name: zen ? 'Leave zen mode' : 'Zen mode', icon: 'zen', hint: 'Z', words: 'toggle focus full screen distraction free hide show everything', run: onZen },
+    zen && { name: 'Toggle controls', icon: 'eye', hint: 'H', words: 'show hide zen tools buttons', run: onControls },
     { name: 'Toggle inspector', icon: 'panel', hint: keys('I'), words: 'show hide open close right sidebar panel design code properties', run: () => onInspector(!inspectorOpen) },
     { name: 'Toggle sidebar', icon: 'sidebar', hint: keys('B'), words: 'show hide open close left diagrams list', run: () => onList(!listOpen) },
     { name: 'Fit diagram', icon: 'fit', words: 'zoom center', run: () => fit(true) },
